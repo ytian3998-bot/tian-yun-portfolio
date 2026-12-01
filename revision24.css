@@ -1,6 +1,6 @@
-@font-face{font-family:'Tian Sans';src:url('assets/fonts/tian-sans-regular-r24.woff2') format('woff2');font-style:normal;font-weight:400;font-display:swap}
-@font-face{font-family:'Tian Sans';src:url('assets/fonts/tian-sans-medium-r24.woff2') format('woff2');font-style:normal;font-weight:500 700;font-display:swap}
-@font-face{font-family:'Tian Sans Text';src:url('assets/fonts/tian-sans-regular-r24.woff2') format('woff2');font-style:normal;font-weight:400 700;font-display:swap}
+@font-face{font-family:'Tian Sans';src:url('assets/fonts/tian-sans-regular-r25.woff2') format('woff2');font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:'Tian Sans';src:url('assets/fonts/tian-sans-medium-r25.woff2') format('woff2');font-style:normal;font-weight:500 700;font-display:swap}
+@font-face{font-family:'Tian Sans Text';src:url('assets/fonts/tian-sans-regular-r25.woff2') format('woff2');font-style:normal;font-weight:400 700;font-display:swap}
 :root{--text:'Tian Sans','Tian Sans Text',-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif}
 .studio-hero{--hand:var(--text)}
 body{font-weight:400}
