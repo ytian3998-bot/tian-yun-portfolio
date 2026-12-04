@@ -32,6 +32,10 @@
   const absoluteTop=el=>el.getBoundingClientRect().top+scrollY;
   function measure(){
     measureFrame=0;
+    // Keep the current fold when rotating the device. Changing the page's
+    // height must not turn a half-closed cover back into an open one.
+    const foldBeforeResize=layout&&layout.width!==innerWidth&&lastProgress>0&&
+      scrollY<layout.stageTop-layout.top+layout.distance+80 ? lastProgress : null;
     // Geometry is sampled only after a size/content change, never in a scroll frame.
     const height=book.offsetHeight, upperHeight=upper.offsetHeight, viewport=innerHeight;
     const top=Math.min(24,(viewport-height)/2), distance=450;
@@ -43,7 +47,7 @@
       page.dataset.tall=String(small.matches&&page.offsetHeight>viewport-160);
       page.style.setProperty('--story-top','78px');
     });
-    layout={viewport,height,upperHeight,top,distance,stageTop:absoluteTop(stage),heroEnd:absoluteTop(hero)+hero.offsetHeight,
+    layout={width:innerWidth,viewport,height,upperHeight,top,distance,stageTop:absoluteTop(stage),heroEnd:absoluteTop(hero)+hero.offsetHeight,
       sectionTops:sections.map(absoluteTop),pageTops:anchors.map(absoluteTop),pageHeights:pages.map(p=>p.offsetHeight),
       storyStart:absoluteTop(story),storyEnd:absoluteTop(story)+story.offsetHeight,
       max:Math.max(1,document.documentElement.scrollHeight-viewport)};
@@ -55,6 +59,9 @@
     hero.classList.toggle('book-scroll-native',nativeBook&&!reduced.matches);
     if(nativeBook||reduced.matches){
       book.style.removeProperty('transform');upper.style.removeProperty('transform');
+    }
+    if(foldBeforeResize!==null&&!reduced.matches){
+      scrollTo({top:layout.stageTop-top+distance*foldBeforeResize,behavior:'instant'});
     }
     lastProgress=-1;pageProgress.fill(-1);schedule();
   }
