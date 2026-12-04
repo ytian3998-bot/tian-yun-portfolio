@@ -2,13 +2,12 @@
   'use strict';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const small = matchMedia('(max-width: 650px)');
-  const lightBook = matchMedia('(max-width: 650px), (hover: none) and (pointer: coarse)');
+  const nativeBook = CSS.supports('animation-timeline: scroll(root block)') && CSS.supports('animation-range: 0px 450px');
   const hero = document.querySelector('.closing-book');
   const stage = hero.querySelector('.book-stage');
   const book = stage.querySelector('.field-book');
   const upper = book.querySelector('.book-upper');
   const front = upper.querySelector('.book-front');
-  const back = upper.querySelector('.book-back');
   const nav = document.querySelector('.chapter-nav');
   const bar = document.querySelector('.progress');
   const sections = [...document.querySelectorAll('section.section')];
@@ -31,49 +30,11 @@
   let frame=0,measureFrame=0,layout=null,lastProgress=-1,lastSection=-1,lastStep=-1,nearBook=false;
   const pageProgress=pages.map(()=>-1);
   const absoluteTop=el=>el.getBoundingClientRect().top+scrollY;
-  const hingeTrigger=document.createElement('span');
-  hingeTrigger.className='book-hinge-trigger';hingeTrigger.setAttribute('aria-hidden','true');stage.prepend(hingeTrigger);
-  let hingeObserver=null,hingeAnimations=[],hingeKey='',hingeClosed=false;
-  function setHinge(closed,instant=false){
-    if(!instant&&closed===hingeClosed)return;
-    hingeClosed=closed;stage.dataset.closed=String(closed);
-    hingeAnimations.forEach(animation=>{
-      if(instant){animation.pause();animation.currentTime=closed?560:0;}
-      else {animation.playbackRate=closed?1:-1;animation.play();}
-    });
-  }
-  function setupHinge(){
-    const enabled=lightBook.matches&&!reduced.matches;
-    const key=[enabled,layout.upperHeight,layout.top,layout.stageTop].join(':');
-    if(key===hingeKey)return;
-    hingeKey=key;hingeObserver?.disconnect();hingeAnimations.forEach(a=>a.cancel());hingeAnimations=[];
-    hero.classList.toggle('touch-hinge',enabled);
-    [book,upper,front,back].forEach(el=>el.style.removeProperty('transform'));
-    if(!enabled)return;
-    // One compositor animation per fold, rather than changing three large
-    // surfaces on every touch-scroll frame. Reverse the same animation on return.
-    const settings={duration:560,fill:'both',easing:'cubic-bezier(.25,.65,.3,1)'};
-    hingeAnimations=[
-      book.animate([{transform:'translate3d(0,0,0)'},{transform:`translate3d(0,${-layout.upperHeight}px,0)`}],settings),
-      front.animate([{transform:'scaleY(1)',offset:0},{transform:'scaleY(0)',offset:.5},{transform:'scaleY(0)',offset:1}],settings),
-      back.animate([{transform:'scaleY(0)',offset:0},{transform:'scaleY(0)',offset:.5},{transform:'scaleY(1)',offset:1}],settings)
-    ];
-    const triggerTop=150-layout.top;
-    hingeTrigger.style.top=triggerTop+'px';
-    setHinge(scrollY>layout.stageTop+triggerTop,true);
-    hingeObserver=new IntersectionObserver(entries=>{
-      const entry=entries[0];
-      const outside=scrollY>layout.heroEnd+layout.viewport;
-      setHinge(entry.boundingClientRect.top<0,outside);
-    },{threshold:0});
-    hingeObserver.observe(hingeTrigger);
-  }
-
   function measure(){
     measureFrame=0;
     // Geometry is sampled only after a size/content change, never in a scroll frame.
     const height=book.offsetHeight, upperHeight=upper.offsetHeight, viewport=innerHeight;
-    const top=Math.min(24,(viewport-height)/2), distance=lightBook.matches?340:450;
+    const top=Math.min(24,(viewport-height)/2), distance=450;
     stage.style.setProperty('--book-height',height+'px');
     stage.style.setProperty('--book-collapse-space',Math.min(upperHeight*.6,320)+'px');
     stage.style.setProperty('--close-distance',distance+'px');
@@ -86,7 +47,15 @@
       sectionTops:sections.map(absoluteTop),pageTops:anchors.map(absoluteTop),pageHeights:pages.map(p=>p.offsetHeight),
       storyStart:absoluteTop(story),storyEnd:absoluteTop(story)+story.offsetHeight,
       max:Math.max(1,document.documentElement.scrollHeight-viewport)};
-    setupHinge();
+    // Identical hinge and scroll range in every orientation. Modern browsers
+    // drive these two transforms on their scroll timeline, without JS writes.
+    stage.style.setProperty('--book-face-height',upperHeight+'px');
+    stage.style.setProperty('--book-start',(layout.stageTop-top)+'px');
+    stage.style.setProperty('--book-end',(layout.stageTop-top+distance)+'px');
+    hero.classList.toggle('book-scroll-native',nativeBook&&!reduced.matches);
+    if(nativeBook||reduced.matches){
+      book.style.removeProperty('transform');upper.style.removeProperty('transform');
+    }
     lastProgress=-1;pageProgress.fill(-1);schedule();
   }
   function requestMeasure(){if(!measureFrame)measureFrame=requestAnimationFrame(measure);}
@@ -97,11 +66,15 @@
     const near=y>l.stageTop-l.viewport&&y<l.heroEnd+l.viewport*.2;
     if(near!==nearBook){nearBook=near;hero.classList.toggle('motion-near',near&&!reduced.matches);}
     const p=reduced.matches?0:clamp((y+l.top-l.stageTop)/l.distance);
-    if(!lightBook.matches&&p!==lastProgress){
+    if(p!==lastProgress){
       lastProgress=p;
-      const e=p*p*(3-2*p);
-      book.style.transform=reduced.matches?'none':`translate3d(0,${(-l.upperHeight*e).toFixed(2)}px,0)${lightBook.matches?'':` scale(${1-.08*e})`}`;
-      upper.style.transform=`rotateX(${-180*e}deg)`;
+      // Older browsers use the exact same curve, with cached geometry and
+      // at most two transform writes per frame; no layout reads while scrolling.
+      if(!nativeBook&&!reduced.matches){
+        const e=p*p*(3-2*p);
+        book.style.transform=`translate3d(0,${(-l.upperHeight*e).toFixed(2)}px,0) scale(${1-.08*e})`;
+        upper.style.transform=`rotateX(${-180*e}deg)`;
+      }
       stage.dataset.closed=String(p>.98);
     }
     nav.classList.toggle('cover-hidden',l.heroEnd-y>l.viewport*.55);
@@ -135,7 +108,8 @@
   // tiny changes; do remeasure an orientation or actual window-size change.
   let width=innerWidth,height=innerHeight;
   addEventListener('resize',()=>{if(innerWidth!==width||Math.abs(innerHeight-height)>140){width=innerWidth;height=innerHeight;requestMeasure();}});
-  small.addEventListener('change',requestMeasure);lightBook.addEventListener('change',requestMeasure);reduced.addEventListener('change',requestMeasure);
+  small.addEventListener('change',requestMeasure);reduced.addEventListener('change',requestMeasure);
+  screen.orientation?.addEventListener('change',requestMeasure);
   const observer=new ResizeObserver(requestMeasure);
   [front,...pages,document.querySelector('main')].forEach(e=>observer.observe(e));
   document.fonts?.ready.then(requestMeasure);

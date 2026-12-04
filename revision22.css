@@ -17,10 +17,4 @@
 .section-number{color:#967d82;border-color:#cdb8bd}
 .mobile-story-nav a{background:#f3eeeb;color:#826f72}.mobile-story-nav a.current{background:#e6d8d9;color:#705e62}
 .chapter-nav a.active{background:var(--rose);color:#705e62}
-.book-hinge-trigger{position:absolute;left:0;width:1px;height:1px;pointer-events:none;visibility:hidden}
-.touch-hinge .field-book,.touch-hinge .book-upper{transition:none!important}
-.touch-hinge .book-front,.touch-hinge .book-back{transition:none!important}
-.touch-hinge .scribble-line,.touch-hinge .book-back strong{mask-image:none;-webkit-mask-image:none}
-.touch-hinge .book-collage,.touch-hinge .photo-card,.touch-hinge .project-slip{perspective:none;filter:none;box-shadow:none}
-.touch-hinge .scribble-glyph{transform:none!important}
 @media(max-width:650px){.chapter-nav{background:#fbf9f6f5}.book-back{box-shadow:none}}

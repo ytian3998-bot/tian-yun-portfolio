@@ -66,13 +66,6 @@ h3,h4,.case-top h3,.profile-note h3{font-family:var(--hand);font-weight:400;lett
   .case{margin-top:30px;padding-top:30px;padding-bottom:30px}
   .chapter-nav{backdrop-filter:none;-webkit-backdrop-filter:none;background:#fffafbed;box-shadow:0 3px 12px #81576112;bottom:max(10px,env(safe-area-inset-bottom))}
   .chapter-nav a{font-size:11px;padding:10px 7px}
-  /* A flat hinge on touch-sized screens: two cached surfaces, no nested 3D scene. */
-  .closing-book .field-book{perspective:none;isolation:auto;transform-origin:50% 0;filter:none}
-  .closing-book .book-upper{transform:none!important;transform-style:flat;background:none;background-image:none}
-  .closing-book .book-front{transform-origin:50% 100%;backface-visibility:visible;contain:paint}
-  .closing-book .book-back{inset:auto 0 auto;top:100%;height:100%;transform:scaleY(0);transform-origin:50% 0;backface-visibility:visible;contain:paint}
-  .closing-book.motion-near .book-front,.closing-book.motion-near .book-back{will-change:transform}
-  .closing-book.motion-near .book-upper{will-change:auto}
   .closing-book .book-collage{perspective:none}
   .closing-book .photo-card,.closing-book .project-slip,.closing-book .paper-note{box-shadow:none}
   .closing-book .book-lower{box-shadow:none}
@@ -96,14 +89,6 @@ h3,h4,.case-top h3,.profile-note h3{font-family:var(--hand);font-weight:400;lett
   .story-page[data-story-page="1"] .story-page-tab{right:65px}
   .story-page[data-story-page="2"] .story-page-tab{right:115px}
   .eyebrow{font-size:10px;letter-spacing:.08em}
-}
-@media(min-width:651px) and (hover:none) and (pointer:coarse){
-  .closing-book .field-book{perspective:none;isolation:auto;transform-origin:50% 0;filter:none}
-  .closing-book .book-upper{transform:none!important;transform-style:flat;background:none;background-image:none}
-  .closing-book .book-front{transform-origin:50% 100%;backface-visibility:visible;contain:paint}
-  .closing-book .book-back{inset:auto 0 auto;top:100%;height:100%;transform:scaleY(0);transform-origin:50% 0;backface-visibility:visible;contain:paint}
-  .closing-book.motion-near .book-front,.closing-book.motion-near .book-back{will-change:transform}
-  .closing-book .book-collage{perspective:none}
 }
 @media(prefers-reduced-motion:reduce){
   .closing-book .book-front{transform:none!important}.closing-book .book-back{display:none}

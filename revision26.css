@@ -1,0 +1,36 @@
+/* One 3D hinge for portrait, landscape and desktop. Only transforms animate. */
+.closing-book .field-book{perspective:1800px;isolation:auto;transform-origin:50% 35%;filter:none;transition:none}
+.closing-book .book-upper{transform-style:preserve-3d;transform-origin:50% 100%;transition:none}
+.closing-book .book-front{transform:translateZ(1px);backface-visibility:hidden;-webkit-backface-visibility:hidden;contain:paint;transition:none}
+.closing-book .book-back{inset:0;height:auto;transform:rotateX(180deg);backface-visibility:hidden;-webkit-backface-visibility:hidden;contain:paint;transition:none}
+/* Flatten decorative children into the two page faces before rotating them. */
+.closing-book .book-collage{perspective:none}
+.closing-book .photo-card,.closing-book .project-slip{filter:none}
+.closing-book.motion-near .field-book,.closing-book.motion-near .book-upper{will-change:transform}
+@keyframes notebook-lift{
+  from{transform:translate3d(0,0,0) scale(1)}
+  to{transform:translate3d(0,calc(-1 * var(--book-face-height)),0) scale(.92)}
+}
+@keyframes notebook-fold{
+  from{transform:rotateX(0deg)}
+  to{transform:rotateX(-180deg)}
+}
+.book-scroll-native .field-book,.book-scroll-native .book-upper{
+  animation-duration:1ms;
+  animation-timing-function:cubic-bezier(.333333,0,.666667,1);
+  animation-fill-mode:both;
+  animation-timeline:scroll(root block);
+  animation-range:var(--book-start) var(--book-end);
+}
+.book-scroll-native .field-book{animation-name:notebook-lift}
+.book-scroll-native .book-upper{animation-name:notebook-fold}
+@media(max-width:650px),(hover:none) and (pointer:coarse){
+  .closing-book .photo-card,.closing-book .project-slip,.closing-book .paper-note,.closing-book .book-lower{box-shadow:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .closing-book .field-book,.closing-book .book-upper{animation:none!important;transform:none!important;will-change:auto!important}
+  .closing-book .book-back{display:none}
+}
+@media print{
+  .closing-book .field-book,.closing-book .book-upper{animation:none!important;transform:none!important}
+}
