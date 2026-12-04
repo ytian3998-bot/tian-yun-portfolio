@@ -79,7 +79,7 @@
       // at most two transform writes per frame; no layout reads while scrolling.
       if(!nativeBook&&!reduced.matches){
         const e=p*p*(3-2*p);
-        book.style.transform=`translate3d(0,${(-l.upperHeight*e).toFixed(2)}px,0) scale(${1-.08*e})`;
+        book.style.transform=`translate3d(0,${(-l.upperHeight*e).toFixed(2)}px,0)`;
         upper.style.transform=`rotateX(${-180*e}deg)`;
       }
       stage.dataset.closed=String(p>.98);

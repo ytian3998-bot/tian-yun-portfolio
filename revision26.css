@@ -8,8 +8,8 @@
 .closing-book .photo-card,.closing-book .project-slip{filter:none}
 .closing-book.motion-near .field-book,.closing-book.motion-near .book-upper{will-change:transform}
 @keyframes notebook-lift{
-  from{transform:translate3d(0,0,0) scale(1)}
-  to{transform:translate3d(0,calc(-1 * var(--book-face-height)),0) scale(.92)}
+  from{transform:translate3d(0,0,0)}
+  to{transform:translate3d(0,calc(-1 * var(--book-face-height)),0)}
 }
 @keyframes notebook-fold{
   from{transform:rotateX(0deg)}
